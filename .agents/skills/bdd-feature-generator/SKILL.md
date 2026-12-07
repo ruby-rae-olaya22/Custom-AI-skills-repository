@@ -44,6 +44,7 @@ When invoked, expect or ask for the following inputs:
 - Draft detailed, deterministic scenarios using Gherkin/Cucumber syntax (`Feature`, `Scenario`, `Scenario Outline`, `Given`, `When`, `Then`, `And`).
 - Ensure scenario steps follow Playwright-BDD best practices (clear, actionable, atomic steps suitable for step definition mapping).
 - Cover positive, negative, edge, security, and API validation scenarios.
+- Check security and API in one scenario when applicable: for API-backed actions with security relevance, verify security checks and API request/response validation in a single scenario instead of splitting duplicate security-only and API-only scenarios.
 
 ### 4. Self-Review and QA Optimization
 - Remove duplicate steps by consolidating overlapping cases into `Scenario Outline` blocks with `Examples:` tables.
@@ -68,6 +69,7 @@ Your suite MUST systematically cover:
 - **Edge Cases**: Whitespace handling, payload boundary limits, account state transitions, special characters.
 - **Security Scenarios**: Input sanitization (SQLi, XSS), CSRF, brute-force limits, rate limiting, session termination/lockout.
 - **API/Network Validation**: Matching HTTP status codes ($200$, $400$, $401$, $403$, $422$, $429$, $500$), expected JSON payload signatures, headers, and response properties.
+- **Combined Security + API Validation**: When applicable, check security checks and API/network validation in one scenario (tagged `@security` + `@api`, plus `@ui` when UI checks are included); don't emit duplicate security-only and API-only scenarios for the same behavior. Only include checks that apply to the feature.
 - **Non-Functional Validation**: Include test considerations for functional validation, visual validation (colors/fonts/layouts/images), responsive behavior (mobile/tablet/desktop), cross-browser compatibility (Chrome/Safari/Firefox/Edge), accessibility compliance (keyboard navigation, screen reader support, color contrast), usability, efficiency/learnability. Where relevant, call out qualitative (user observation, think-aloud) and quantitative (task completion metrics) approaches (e.g., A/B testing, tree testing, heuristic evaluations, moderated/unmoderated user testing) when appropriate for the feature.
 - **Configuration & Data**: No hardcoded base URLs, credentials, tokens, or environment-specific IDs; source them from `.env`. Input values should be dynamic (Scenario Outlines/Examples, generated data) unless a fixed value is semantically required; document any fixed literals.
 
@@ -76,6 +78,7 @@ Your suite MUST systematically cover:
 # File Organization (IMPORTANT)
 - Produce **one feature file per feature** (e.g., `features/<feature_name>.feature`). Do NOT create separate folders or files named `UI`, `Security`, or `API`.
 - UI, security, and API/network scenarios must all live as scenarios/tags within the **same** feature file. Use tags (e.g., `@ui`, `@security`, `@api`) for filtering, not folder separation.
+- A scenario relevant to both security and API/network validation can be tagged `@security` + `@api` (plus `@ui` when UI checks are included) instead of splitting duplicate scenarios; apply this when applicable.
 - Keep environment configuration in a root `.env` (and `.env.example` documenting required keys). Feature files must not contain secrets; reference env keys and dynamic data placeholders only.
 
 # Output Format for Scenarios
@@ -89,3 +92,5 @@ Scenario: [Descriptive Title]
   When [Action taken by user or API request sent]
   Then [Expected UI outcome and visual transformation]
   And [Expected API request/response status, payload signature, and headers]
+  And [Security checks verified (e.g., authn/authz, injection rejection, CSRF, rate limiting, no sensitive-data leakage, secure headers, session termination/lockout) - if applicable]
+```
