@@ -29,6 +29,7 @@ If elements are missing, state assumptions and proceed with clearly marked place
 - **Scan for existing utilities**: Look for `BasePage`, `src/utils/`, `src/helpers/`, `src/fixtures/`, `src/test-utils/`, or shared types. If `BasePage` exists, extend it instead of duplicating common logic (waits, base URL navigation, common actions). If helpers exist (e.g., `waitForElement`, `formatters`, `selectors`), prefer importing and using them over re-implementing.
 - **Respect fixtures**: If project uses custom Playwright fixtures (e.g., in `fixtures.ts`), ensure the generated page integrates cleanly with the existing `PageObjectManager` exposed via fixtures (do not modify fixture signatures unless necessary and justified).
 - **Check for data-testids/selectors utilities**: Reuse any shared locator builders, constants, or enums for test IDs/class names. If present, import from `src/utils/selectors`, `src/constants`, etc.
+- **Environment and sensitive data**: Inspect `playwright.config.ts` and the project's environment-file setup for `baseURL` and configuration. Use relative navigation URLs so Playwright's configured `baseURL` applies. Read credentials, base URLs, and other sensitive or environment-specific values from environment variables (for example, values loaded from `.env` by the config); never hardcode them in page objects, tests/step definitions, or Gherkin feature files. Do not include actual secret values in generated code or examples.
 
 ### 2. Locator priority (strict order)
 1. `page.getByRole(role, { name })` for buttons, links, headings, textbox
